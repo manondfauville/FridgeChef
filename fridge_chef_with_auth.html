@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fridge Chef</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#2d6a4f;--green-light:#b7e4c7;--green-pale:#f0faf4;
+  --amber:#b5450b;--amber-light:#fcd5b5;--amber-pale:#fff5ee;
+  --red:#9b1c1c;--red-light:#fecaca;
+  --gray:#f4f4f2;--border:#e2e8e4;--text:#1a2e22;--muted:#6b7c6f;
+  --white:#fff;--radius:12px;--rsm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:#f7f9f7;color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* AUTH SCREEN */
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+.auth-box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:400px;}
+.auth-logo{display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.auth-logo img{height:200px;width:auto;}
+.auth-sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:28px;}
+.auth-tabs{display:flex;border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;margin-bottom:24px;}
+.auth-tab{flex:1;padding:9px;font-size:14px;font-family:'DM Sans',sans-serif;background:none;border:none;cursor:pointer;color:var(--muted);transition:all .15s;}
+.auth-tab.active{background:var(--green);color:#fff;font-weight:500;}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.form-group label{font-size:12px;color:var(--muted);font-weight:500;}
+.form-group input{padding:9px 12px;border:1px solid var(--border);border-radius:var(--rsm);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);outline:none;width:100%;}
+.form-group input:focus{border-color:var(--green);}
+.btn-block{width:100%;padding:10px;border-radius:var(--rsm);font-size:15px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;border:none;background:var(--green);color:#fff;transition:background .15s;margin-top:4px;}
+.btn-block:hover{background:#235c41;}
+.auth-error{background:#fef2f2;border:1px solid var(--red-light);color:var(--red);font-size:13px;padding:9px 12px;border-radius:var(--rsm);margin-bottom:14px;}
+.auth-success{background:var(--green-pale);border:1px solid var(--green-light);color:var(--green);font-size:13px;padding:9px 12px;border-radius:var(--rsm);margin-bottom:14px;}
+
+/* APP */
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--green);display:flex;align-items:center;gap:8px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.user-pill{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--border);border-radius:20px;font-size:13px;}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;}
+.btn-logout{background:none;border:none;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:var(--rsm);}
+.btn-logout:hover{background:var(--gray);color:var(--text);}
+nav{display:flex;gap:4px;}
+nav button{background:none;border:none;padding:8px 14px;border-radius:var(--rsm);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--muted);transition:all .15s;}
+nav button.active,nav button:hover{background:var(--green-pale);color:var(--green);font-weight:500;}
+main{flex:1;padding:24px;max-width:900px;margin:0 auto;width:100%;}
+h2{font-family:'Playfair Display',serif;font-size:20px;font-weight:500;margin-bottom:16px;color:var(--text);}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rsm);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;border:none;font-weight:500;}
+.btn-primary{background:var(--green);color:#fff;}
+.btn-primary:hover{background:#235c41;}
+.btn-sm{padding:5px 10px;font-size:13px;}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{background:var(--gray);}
+.btn-danger{background:none;border:none;color:#dc2626;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:var(--rsm);}
+.btn-danger:hover{background:var(--red-light);}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.ingredient-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ingredient-row:last-child{border-bottom:none;}
+.ing-name{flex:1;font-weight:500;font-size:14px;}
+.ing-qty{font-size:13px;color:var(--muted);min-width:60px;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;}
+.badge-ok{background:var(--green-light);color:var(--green);}
+.badge-warn{background:var(--amber-light);color:var(--amber);}
+.badge-exp{background:var(--red-light);color:var(--red);}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;}
+.form-row .form-group{flex:1;min-width:110px;}
+.form-row .form-group input{width:100%;}
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;}
+.recipe-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:box-shadow .15s;}
+.recipe-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.recipe-thumb{width:100%;height:130px;object-fit:cover;display:block;background:var(--gray);}
+.recipe-body{padding:12px;}
+.recipe-title{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:4px;}
+.recipe-cat{font-size:12px;color:var(--muted);}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:24px;}
+.modal{background:var(--white);border-radius:var(--radius);max-width:580px;width:100%;max-height:80vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);}
+.modal-header h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:500;}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;}
+.modal-body{padding:20px;}
+.modal-body img{width:100%;border-radius:var(--rsm);margin-bottom:16px;}
+.modal-body h4{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.modal-body ul{padding-left:18px;font-size:14px;line-height:1.8;}
+.modal-body p{font-size:14px;line-height:1.7;color:var(--muted);}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.tag{background:var(--green-pale);color:var(--green);padding:4px 10px;border-radius:20px;font-size:13px;}
+.tag.missing{background:var(--amber-pale);color:var(--amber);}
+.empty{text-align:center;padding:48px 24px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.search-bar{display:flex;gap:10px;margin-bottom:20px;}
+.search-bar input{flex:1;padding:9px 14px;border:1px solid var(--border);border-radius:var(--rsm);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;}
+.search-bar input:focus{border-color:var(--green);}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-center{display:flex;justify-content:center;padding:40px;}
+.fav-btn{background:none;border:1px solid var(--border);border-radius:var(--rsm);font-size:14px;cursor:pointer;padding:5px 10px;line-height:1;display:inline-flex;align-items:center;gap:5px;color:var(--muted);}
+.fav-btn.active{background:var(--amber-pale);border-color:var(--amber-light);color:var(--amber);}
+#app-root{display:flex;flex-direction:column;min-height:100vh;position:relative;}
+</style>
+</head>
+<body>
+<div id="app-root"></div>
+<script>
+const STORE='fridgechef2';
+let S={
+  screen:'auth',
+  authTab:'login',
+  authError:'',authSuccess:'',
+  loginUser:'',loginPass:'',
+  regUser:'',regPass:'',regEmail:'',regConfirm:'',
+  currentUser:null,
+  tab:'fridge',
+  ingredients:[],favorites:[],recipes:[],
+  loadingRecipes:false,loadingModal:false,
+  modal:null,searchQuery:'',
+  newIng:{name:'',qty:'',unit:'',expiry:''},editId:null,
+};
+
+function db(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch{return{}}}
+function dbSave(d){localStorage.setItem(STORE,JSON.stringify(d));}
+function getAccounts(){return db().accounts||{};}
+function getUserData(u){return db().userData||{}[u]||{ingredients:[],favorites:[]};}
+
+function saveUserData(){
+  const d=db();
+  if(!d.userData)d.userData={};
+  d.userData[S.currentUser]={ingredients:S.ingredients,favorites:S.favorites};
+  dbSave(d);
+}
+
+function loadUserData(){
+  const d=db();
+  const ud=(d.userData||{})[S.currentUser]||{ingredients:[],favorites:[]};
+  S.ingredients=ud.ingredients||[];
+  S.favorites=ud.favorites||[];
+}
+
+function hashPass(p){
+  let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h|=0;}return h.toString(36);
+}
+
+function tryLogin(){
+  const u=S.loginUser.trim(),p=S.loginPass;
+  if(!u||!p){S.authError='Please enter username and password.';render();return;}
+  const accs=getAccounts();
+  if(!accs[u]){S.authError='Account not found.';render();return;}
+  if(accs[u].pass!==hashPass(p)){S.authError='Incorrect password.';render();return;}
+  S.currentUser=u;S.authError='';
+  loadUserData();
+  S.screen='app';S.tab='fridge';
+  const d=db();if(!d.session)d.session={};d.session.currentUser=u;dbSave(d);
+  render();
+}
+
+function tryRegister(){
+  const u=S.regUser.trim(),p=S.regPass,e=S.regEmail.trim(),c=S.regConfirm;
+  if(!u||!p||!e){S.authError='All fields are required.';render();return;}
+  if(p!==c){S.authError='Passwords do not match.';render();return;}
+  if(p.length<4){S.authError='Password must be at least 4 characters.';render();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){S.authError='Enter a valid email address.';render();return;}
+  const accs=getAccounts();
+  if(accs[u]){S.authError='Username already taken.';render();return;}
+  const d=db();
+  if(!d.accounts)d.accounts={};
+  d.accounts[u]={pass:hashPass(p),email:e,createdAt:Date.now()};
+  dbSave(d);
+  S.authError='';S.authSuccess='Account created! You can now log in.';
+  S.authTab='login';S.loginUser=u;S.loginPass='';
+  render();
+}
+
+function logout(){
+  S.currentUser=null;S.screen='auth';S.authTab='login';
+  S.authError='';S.authSuccess='';S.loginUser='';S.loginPass='';
+  S.ingredients=[];S.favorites=[];S.recipes=[];S.modal=null;
+  const d=db();if(d.session)d.session.currentUser=null;dbSave(d);
+  render();
+}
+
+function daysLeft(ds){if(!ds)return null;return Math.ceil((new Date(ds)-new Date())/(86400000));}
+function expiryBadge(ds){
+  if(!ds)return '';
+  const d=daysLeft(ds);
+  if(d<=0)return '<span class="badge badge-exp">Expired</span>';
+  if(d<=3)return `<span class="badge badge-warn">Expires in ${d}d</span>`;
+  return `<span class="badge badge-ok">${d}d left</span>`;
+}
+
+function showTab(t){S.tab=t;if(t==='recipes'&&S.recipes.length===0)fetchByIngredients();else render();}
+
+async function fetchByIngredients(){
+  if(!S.ingredients.length){render();return;}
+  S.loadingRecipes=true;render();
+  try{
+    const i=S.ingredients[0].name.trim().replace(/ /g,'_');
+    const r=await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(i)}`);
+    const data=await r.json();
+    S.recipes=(data.meals||[]).slice(0,20);
+  }catch{S.recipes=[];}
+  S.loadingRecipes=false;render();
+}
+
+async function doSearch(q){
+  if(!q){S.recipes=[];render();return;}
+  S.loadingRecipes=true;render();
+  try{
+    const r=await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`);
+    const data=await r.json();
+    S.recipes=(data.meals||[]).slice(0,20);
+  }catch{S.recipes=[];}
+  S.loadingRecipes=false;render();
+}
+
+async function openRecipe(id){
+  S.modal={loading:true};S.loadingModal=true;render();
+  try{
+    const r=await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+    const data=await r.json();
+    const meal=data.meals?.[0];
+    if(meal){
+      const ings=[];
+      for(let i=1;i<=20;i++){const n=meal[`strIngredient${i}`],m=meal[`strMeasure${i}`];if(n?.trim())ings.push({name:n,measure:m||''});}
+      const mine=S.ingredients.map(x=>x.name.toLowerCase());
+      meal._ings=ings;
+      meal._missing=ings.filter(x=>!mine.some(m=>m.includes(x.name.toLowerCase())||x.name.toLowerCase().includes(m)));
+      S.modal={meal};
+    }else S.modal=null;
+  }catch{S.modal=null;}
+  S.loadingModal=false;render();
+}
+
+function closeModal(){S.modal=null;render();}
+
+function addIng(){
+  syncForm();
+  const{name,qty,unit,expiry}=S.newIng;
+  if(!name.trim())return;
+  if(S.editId!==null){
+    S.ingredients=S.ingredients.map(x=>x.id===S.editId?{...x,name:name.trim(),qty,unit,expiry}:x);
+    S.editId=null;
+  }else{S.ingredients.push({id:Date.now(),name:name.trim(),qty,unit,expiry});}
+  S.newIng={name:'',qty:'',unit:'',expiry:''};S.recipes=[];
+  saveUserData();render();
+}
+
+function removeIng(id){S.ingredients=S.ingredients.filter(x=>x.id!==id);S.recipes=[];saveUserData();render();}
+function editIng(id){
+  const x=S.ingredients.find(x=>x.id===id);if(!x)return;
+  S.editId=id;S.newIng={name:x.name,qty:x.qty,unit:x.unit,expiry:x.expiry};render();
+}
+
+function toggleFav(meal){
+  const exists=S.favorites.some(f=>f.idMeal===meal.idMeal);
+  if(exists)S.favorites=S.favorites.filter(f=>f.idMeal!==meal.idMeal);
+  else S.favorites.push({idMeal:meal.idMeal,strMeal:meal.strMeal,strMealThumb:meal.strMealThumb,strCategory:meal.strCategory||''});
+  saveUserData();render();
+}
+function isFav(id){return S.favorites.some(f=>f.idMeal==id);}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function syncForm(){
+  S.newIng.name=document.getElementById('i-name')?.value||'';
+  S.newIng.qty=document.getElementById('i-qty')?.value||'';
+  S.newIng.unit=document.getElementById('i-unit')?.value||'';
+  S.newIng.expiry=document.getElementById('i-exp')?.value||'';
+}
+function syncAuth(){
+  if(S.authTab==='login'){S.loginUser=document.getElementById('l-user')?.value||'';S.loginPass=document.getElementById('l-pass')?.value||'';}
+  else{S.regUser=document.getElementById('r-user')?.value||'';S.regEmail=document.getElementById('r-email')?.value||'';S.regPass=document.getElementById('r-pass')?.value||'';S.regConfirm=document.getElementById('r-conf')?.value||'';}
+}
+
+function renderAuth(){
+  const isLogin=S.authTab==='login';
+  return `<div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <img src="logo.png" alt="Fridge Chef"/>
+      </div>
+      <div class="auth-sub">Your smart kitchen companion</div>
+      <div class="auth-tabs">
+        <button class="auth-tab ${isLogin?'active':''}" onclick="S.authTab='login';S.authError='';S.authSuccess='';render();">Sign in</button>
+        <button class="auth-tab ${!isLogin?'active':''}" onclick="S.authTab='register';S.authError='';S.authSuccess='';render();">Create account</button>
+      </div>
+      ${S.authError?`<div class="auth-error">${esc(S.authError)}</div>`:''}
+      ${S.authSuccess?`<div class="auth-success">${esc(S.authSuccess)}</div>`:''}
+      ${isLogin?`
+        <div class="form-group"><label>Username</label><input id="l-user" type="text" value="${esc(S.loginUser)}" placeholder="Your username" onkeydown="if(event.key==='Enter'){syncAuth();tryLogin();}"/></div>
+        <div class="form-group"><label>Password</label><input id="l-pass" type="password" value="${esc(S.loginPass)}" placeholder="Your password" onkeydown="if(event.key==='Enter'){syncAuth();tryLogin();}"/></div>
+        <button class="btn-block" onclick="syncAuth();tryLogin();">Sign in</button>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:16px;">No account yet? <a href="#" onclick="S.authTab='register';S.authError='';render();return false;" style="color:var(--green);">Create one</a></p>
+      `:`
+        <div class="form-group"><label>Username</label><input id="r-user" type="text" value="${esc(S.regUser)}" placeholder="Choose a username"/></div>
+        <div class="form-group"><label>Email</label><input id="r-email" type="email" value="${esc(S.regEmail)}" placeholder="your@email.com"/></div>
+        <div class="form-group"><label>Password</label><input id="r-pass" type="password" value="${esc(S.regPass)}" placeholder="At least 4 characters"/></div>
+        <div class="form-group"><label>Confirm password</label><input id="r-conf" type="password" value="${esc(S.regConfirm)}" placeholder="Repeat password" onkeydown="if(event.key==='Enter'){syncAuth();tryRegister();}"/></div>
+        <button class="btn-block" onclick="syncAuth();tryRegister();">Create account</button>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:16px;">Already have an account? <a href="#" onclick="S.authTab='login';S.authError='';render();return false;" style="color:var(--green);">Sign in</a></p>
+      `}
+    </div>
+  </div>`;
+}
+
+function renderFridge(){
+  const expiring=S.ingredients.filter(x=>{const d=daysLeft(x.expiry);return d!==null&&d<=3&&d>=0;});
+  return `
+    ${expiring.length?`<div class="card" style="background:#fff8f0;border-color:#fcd5b5;margin-bottom:16px;">
+      <div style="font-weight:500;color:#b5450b;margin-bottom:6px;font-size:14px;">⚠ Expiring soon — use these first</div>
+      <div style="font-size:13px;color:#b5450b;">${expiring.map(x=>`<strong>${esc(x.name)}</strong> (${daysLeft(x.expiry)}d left)`).join(', ')}</div>
+    </div>`:''}
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group" style="flex:2;"><label>Ingredient</label><input id="i-name" type="text" value="${esc(S.newIng.name)}" placeholder="e.g. Chicken breast" onkeydown="if(event.key==='Enter')addIng()"/></div>
+        <div class="form-group"><label>Qty</label><input id="i-qty" type="text" value="${esc(S.newIng.qty)}" placeholder="2"/></div>
+        <div class="form-group"><label>Unit</label><input id="i-unit" type="text" value="${esc(S.newIng.unit)}" placeholder="kg"/></div>
+        <div class="form-group"><label>Expiry</label><input id="i-exp" type="date" value="${esc(S.newIng.expiry)}"/></div>
+        <button class="btn btn-primary" onclick="addIng()">${S.editId!==null?'Update':'Add'}</button>
+        ${S.editId!==null?`<button class="btn btn-outline" onclick="S.editId=null;S.newIng={name:'',qty:'',unit:'',expiry:''};render();">Cancel</button>`:''}
+      </div>
+    </div>
+    <div class="section-header">
+      <h2>My Fridge <span style="font-size:14px;color:var(--muted);font-family:'DM Sans',sans-serif;">(${S.ingredients.length})</span></h2>
+      ${S.ingredients.length?`<button class="btn btn-primary btn-sm" onclick="showTab('recipes')">Find Recipes →</button>`:''}
+    </div>
+    ${!S.ingredients.length?`<div class="empty"><div class="empty-icon"></div><p>Your fridge is empty.<br>Add some ingredients above!</p></div>`:`
+    <div class="card" style="padding:0 16px;">
+      ${S.ingredients.map(x=>`<div class="ingredient-row">
+        <div class="ing-name">${esc(x.name)}</div>
+        <div class="ing-qty">${x.qty?esc(x.qty)+' ':''}${esc(x.unit||'')}</div>
+        ${expiryBadge(x.expiry)}
+        <button class="btn btn-outline btn-sm" onclick="editIng(${x.id})">Edit</button>
+        <button class="btn-danger" onclick="removeIng(${x.id})">Remove</button>
+      </div>`).join('')}
+    </div>`}`;
+}
+
+function renderRecipes(){
+  return `
+    <div class="section-header"><h2>Recipe Suggestions</h2></div>
+    <div class="search-bar">
+      <input id="rsearch" type="text" placeholder="Search any recipe..." value="${esc(S.searchQuery)}" onkeydown="if(event.key==='Enter'){S.searchQuery=this.value;doSearch(this.value);}"/>
+      <button class="btn btn-primary" onclick="S.searchQuery=document.getElementById('rsearch').value;doSearch(S.searchQuery);">Search</button>
+      ${S.ingredients.length?`<button class="btn btn-outline" onclick="S.searchQuery='';S.recipes=[];fetchByIngredients();">My fridge</button>`:''}
+    </div>
+    ${S.loadingRecipes?`<div class="loading-center"><div class="spinner"></div></div>`:''}
+    ${!S.loadingRecipes&&!S.recipes.length&&!S.ingredients.length?`<div class="empty"><div class="empty-icon">🍽</div><p>Add ingredients to your fridge<br>to get recipe suggestions.</p></div>`:''}
+    ${!S.loadingRecipes&&!S.recipes.length&&S.ingredients.length&&!S.searchQuery?`<div class="empty"><div class="empty-icon">🤔</div><p>No recipes found.<br>Try searching manually above.</p></div>`:''}
+    <div class="recipe-grid">${S.recipes.map(m=>`
+      <div class="recipe-card" onclick="openRecipe('${m.idMeal}')">
+        <img class="recipe-thumb" src="${m.strMealThumb}/medium" alt="${esc(m.strMeal)}" loading="lazy"/>
+        <div class="recipe-body">
+          <div class="recipe-title">${esc(m.strMeal)}</div>
+          ${m.strCategory?`<div class="recipe-cat">${esc(m.strCategory)}</div>`:''}
+        </div>
+      </div>`).join('')}</div>`;
+}
+
+function renderFavorites(){
+  return `
+    <div class="section-header"><h2>Favorite Recipes</h2></div>
+    ${!S.favorites.length?`<div class="empty"><div class="empty-icon">⭐</div><p>No favorites yet.<br>Browse recipes and save the ones you love!</p></div>`:`
+    <div class="recipe-grid">${S.favorites.map(m=>`
+      <div class="recipe-card" onclick="openRecipe('${m.idMeal}')">
+        <img class="recipe-thumb" src="${m.strMealThumb}/medium" alt="${esc(m.strMeal)}" loading="lazy"/>
+        <div class="recipe-body">
+          <div class="recipe-title">${esc(m.strMeal)}</div>
+          ${m.strCategory?`<div class="recipe-cat">${esc(m.strCategory)}</div>`:''}
+          <button class="btn-danger" style="margin-top:8px;" onclick="event.stopPropagation();S.favorites=S.favorites.filter(f=>f.idMeal!=='${m.idMeal}');saveUserData();render();">Remove</button>
+        </div>
+      </div>`).join('')}</div>`}`;
+}
+
+let _modalMeal=null;
+function renderModal(){
+  if(!S.modal)return '';
+  if(S.loadingModal)return `<div class="modal-backdrop"><div class="modal" style="min-height:160px;display:flex;align-items:center;justify-content:center;"><div class="spinner"></div></div></div>`;
+  const m=S.modal.meal;if(!m)return '';
+  _modalMeal=m;
+  const fav=isFav(m.idMeal);
+  return `<div class="modal-backdrop" onclick="event.target===this&&closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>${esc(m.strMeal)}</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="fav-btn ${fav?'active':''}" onclick="_modalMeal&&toggleFav(_modalMeal)">${fav?'★ Saved':'☆ Save'}</button>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <img src="${m.strMealThumb}" alt="${esc(m.strMeal)}"/>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          ${m.strCategory?`<span class="badge badge-ok">${esc(m.strCategory)}</span>`:''}
+          ${m.strArea?`<span class="badge" style="background:#ede9fe;color:#5b21b6;">${esc(m.strArea)}</span>`:''}
+        </div>
+        ${m._missing?.length?`<div style="margin-bottom:16px;padding:12px;background:#fff8f0;border:1px solid #fcd5b5;border-radius:var(--rsm);">
+          <div style="font-size:13px;font-weight:500;color:#b5450b;margin-bottom:6px;">Missing from your fridge:</div>
+          <div class="tag-list">${m._missing.map(x=>`<span class="tag missing">+ ${esc(x.name)}</span>`).join('')}</div>
+        </div>`:`<div style="margin-bottom:16px;padding:10px 14px;background:var(--green-pale);border-radius:var(--rsm);font-size:13px;color:var(--green);font-weight:500;">✓ You have all ingredients!</div>`}
+        <h4>Ingredients</h4>
+        <ul style="margin-bottom:16px;">${m._ings.map(x=>{
+          const have=S.ingredients.some(i=>i.name.toLowerCase().includes(x.name.toLowerCase())||x.name.toLowerCase().includes(i.name.toLowerCase()));
+          return `<li style="color:${have?'var(--green)':'var(--text)'};">${esc(x.measure)} ${esc(x.name)}</li>`;
+        }).join('')}</ul>
+        <h4>Instructions</h4>
+        <p style="margin-bottom:16px;">${esc(m.strInstructions||'See source for full instructions.')}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${m.strYoutube?`<a href="${m.strYoutube}" target="_blank" class="btn btn-outline btn-sm">Watch on YouTube ↗</a>`:''}
+          ${m.strSource?`<a href="${m.strSource}" target="_blank" class="btn btn-outline btn-sm">Full Recipe ↗</a>`:''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  const initials=S.currentUser?S.currentUser.slice(0,2).toUpperCase():'';
+  return `
+    <header>
+      <div class="logo">
+        <img src="logo_no_text.png" alt="Fridge Chef" style="height:55px;"/>
+        Fridge Chef
+      </div>
+      <nav>
+        <button class="${S.tab==='fridge'?'active':''}" onclick="showTab('fridge')">My Fridge</button>
+        <button class="${S.tab==='recipes'?'active':''}" onclick="showTab('recipes')">Recipes</button>
+        <button class="${S.tab==='favorites'?'active':''}" onclick="showTab('favorites')">Favorites</button>
+      </nav>
+      <div class="header-right">
+        <div class="user-pill">
+          <div class="avatar">${initials}</div>
+          <span style="font-size:13px;">${esc(S.currentUser)}</span>
+        </div>
+        <button class="btn-logout" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+    <main style="position:relative;">
+      ${S.tab==='fridge'?renderFridge():S.tab==='recipes'?renderRecipes():renderFavorites()}
+      ${renderModal()}
+    </main>`;
+}
+
+function render(){
+  document.getElementById('app-root').innerHTML=S.screen==='auth'?renderAuth():renderApp();
+}
+
+function initSession(){
+  const d=db();
+  const savedUser=d.session?.currentUser;
+  if(savedUser&&getAccounts()[savedUser]){
+    S.currentUser=savedUser;
+    loadUserData();
+    S.screen='app';S.tab='fridge';
+  }
+}
+
+initSession();
+render();
+</script>
+</body>
+</html>
